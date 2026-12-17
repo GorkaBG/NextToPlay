@@ -10,12 +10,27 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Rutas de acceso para el login, en las que se solicita el email y el código. Para prevenir abusos, se permiten 3 solicitudes de código y 5 intentos de verificación por minuto antes de mostrar el error de peticiones excedidas.
  */
-Route::middleware('guest')->group(function(){  
+/*Route::middleware('guest')->group(function(){  
 
     Route::view('/', 'home')->name('login');
     Route::post('/',[UserController::class, 'store'])->name('index.store')->middleware('throttle:3,1');
     
     Route::view('/codeaccess', 'codeAccess')->name('codeaccess');
+    Route::post('/codeaccess', [SessionController::class, 'store'])->name('codeaccess.store')->middleware('throttle:5,1');
+
+});*/
+
+Route::middleware('guest')->group(function(){  
+    Route::get('/', function(){
+        return inertia('Login/Index');
+    })->name('login');
+    Route::post('/',[UserController::class, 'store'])->name('login.store')->middleware('throttle:3,1');
+    
+    Route::get('/codeaccess', function(){
+            return inertia('Login/Code', [
+                'emailAttempt' => session('emailAttempt'),
+            ]);
+    })->name('codeaccess');
     Route::post('/codeaccess', [SessionController::class, 'store'])->name('codeaccess.store')->middleware('throttle:5,1');
 
 });
@@ -38,7 +53,7 @@ Route::middleware('auth')->group(function(){
      * Acciones de juegos del usuario
      */
     Route::post('/games/new', [GameUserController::class, 'store'])->name('games.store');
-    Route::patch('/games/{gameUser}/toggle-finished', [GameUserController::class, 'toggleFinished'])->name('games.toggle.finished');
+    Route::patch('/games/{gameUser}/toggle-finished', [GameUserController::class, 'toggleFinished'])->name('games.toggle-finished');
     Route::patch('/games/{gameUser}/update', [GameUserController::class, 'update'])->name('games.update');
     Route::delete('/games/{gameUser}/delete', [GameUserController::class, 'destroy'])->name('games.delete');
 

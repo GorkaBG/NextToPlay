@@ -1,8 +1,8 @@
 @props(['action'])
 <x-layout>
-    <div class="flex flex-col h-screen mx-auto max-w-sm items-center  space-y-5 justify-center ">
+    <div class="flex flex-col items-center justify-center mx-auto max-w-sm h-screen space-y-5">
         
-        <div class="flex flex-col items-center shadow-lg rounded px-8 pt-10 pb-10 text-center bg-secondary text-secondary-content">
+        <div class="flex flex-col items-center text-centertext-secondary-content bg-secondary  rounded p-10 shadow-lg">
             <img src="images/NextToPlay.webp" alt="Next To Play, decide tu siguiente juego" width="150" class="center">
             
             <form id="loginForm" action="{{ $action }}" method="POST">

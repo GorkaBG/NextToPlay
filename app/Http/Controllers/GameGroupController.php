@@ -70,7 +70,7 @@ class GameGroupController extends Controller
                 ->ignore($gameGroup->id)
             ],
             'color' => ['required', 'string', 'hex_color'],
-            'icon' => ['string', 'starts_with:heroicon,mdi'],
+            'icon' => ['nullable', 'string', 'starts_with:heroicon,mdi'],
         ], [
             'name.required' => 'Debes darle un nombre no repetido al grupo',
             'name.min' => 'El nombre del grupo debe tener al menos 5 caracteres',

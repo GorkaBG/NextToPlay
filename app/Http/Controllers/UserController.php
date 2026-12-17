@@ -25,6 +25,8 @@ class UserController extends Controller
     {
         $request->validate([
             'email' => ['required', 'string', 'email']
+        ],[
+            'email' => 'Introduce un email válido.'
         ]);
         
         (new SendAccessCode)->handle($request->email);
@@ -39,7 +41,7 @@ class UserController extends Controller
     public function toggleTheme()
     {
         if( Auth::user()->theme =='dark' ){
-            Auth::user()->update(['theme'=>'light']);
+            Auth::user()->update(['theme'=>'sun']);
         }else{
             Auth::user()->update(['theme' => 'dark']);
         }

@@ -17,6 +17,9 @@ class SessionController extends Controller
         $request->validate([
             'email' => ['required', 'string', 'email', 'exists:users'],
             'code' => ['required', 'numeric', 'min_digits:4', 'max_digits:4'],
+        ],[
+            'email' => 'El código no es válido o ha caducado',
+            'code' => 'El código no es válido o ha caducado',
         ]);
 
         $user = User::where('email', $request->email)->firstOrFail();
@@ -34,7 +37,9 @@ class SessionController extends Controller
 
             return to_route('games.list');
         }else
-            return to_route('codeaccess')->with('error', true);
+            return to_route('codeaccess')->withErrors([
+                'code' => 'El código no es válido o ha caducado'
+            ]);
     }
 
     /**

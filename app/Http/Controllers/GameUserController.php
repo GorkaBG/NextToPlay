@@ -15,20 +15,42 @@ use App\Models\GameUser;
 use App\Services\IGDBService;
 use App\Actions\SaveUserGame;
 use App\Actions\ChangeUserGameOrder;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class GameUserController extends Controller
 {
     /**
      * Muestra el listado de juegos del usuario conectado en los grupos generados y ordenados según su criterio
      */
-    public function index(): View
+    public function index(): Response
     {
-        $groups = Auth::user()->gameGroups()->orderBy('order','Asc')->get();
-        $userGames = Auth::user()->userGames()->orderBy('finished','Asc')->orderBy('position','Asc')->get();
-
-        return view('games.list', [
+        $groups = Auth::user()
+                    ->gameGroups()
+                    ->orderBy('order','Asc')
+                    ->get();
+        $userGames = Auth::user()
+                    ->userGames()
+                    ->with([
+                        'game:id,igdb_id,cover,name,total_rating,total_rating_count,first_release_date,duration',
+                        'game.developers:name',
+                        ])
+                    ->with('platforms:id,name,icon')
+                    ->orderBy('finished','Asc')
+                    ->orderBy('position','Asc')->get();
+                    
+        /*return view('games.list', [
             'groups' => $groups,
             'userGames' => $userGames,
+        ]);*/
+        $userGamesByGroups = Array();
+        foreach($userGames as $userGame){ 
+            $userGamesByGroups[$userGame['game_group_id']][] = $userGame;
+        }
+        
+        return Inertia::render('Games/Index', [
+            'groups' => $groups,
+            'userGames' => $userGamesByGroups,
         ]);
     }
 
@@ -67,11 +89,10 @@ class GameUserController extends Controller
     public function update(Request $request, GameUser $gameUser): RedirectResponse
     {
         $request->validate([
-            'name' => ['string', 'min:5','max:255'],
-            'finished' => ['sometimes', 'accepted'],
+            'name' => ['string','max:255','nullable'],
+            'finished' => ['boolean'],
             'platforms' => ['array'],
-        ], [
-            'name.min' => 'El nombre personalizado del juego debe tener al menos 5 caracteres',
+        ], [            
             'name.max' => 'El nombre personalizado del juego no debe tener más de 255 caracteres',
             'finished' => 'Selecciona el estado del juego',
             'platforms.array' => 'Selecciona las plataformas donde posees el juego',
@@ -178,6 +199,6 @@ class GameUserController extends Controller
             'q' => ['required', 'integer', 'max_digits:7']
         ]);
         $game = Game::findOrFail($request->q);
-        return response()->json($game->platforms);
+        return response()->json($game->platforms()->select('platforms.id','platforms.name')->get());
     }
 }
