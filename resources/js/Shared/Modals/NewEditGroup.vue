@@ -3,6 +3,7 @@ import {inject} from "vue";
 import { useForm } from '@inertiajs/vue3';
 import ModalBase from './BaseModal.vue';
 import Field from '@/Shared/Forms/Field.vue'
+import IconSelector from '@/Shared/Forms/IconSelector.vue'
 import Buttons from './Buttons.vue'
 
 let { modals, data, openModal, hideModals } = inject('modals');
@@ -66,6 +67,10 @@ let storeGroup = () => {
 
         <Field v-model="groupForm.color" name="color" required type="color" label="Selecciona un color" data-test="color-grupo" class="max-w-2xl" />
         <p v-show="groupForm.errors.color" class="text-red-500 text-sm italic mb-4">{{ groupForm.errors.color }}</p>
+
+        <div class="mb-4 mt-4 text-primary-content max-w-2xl">
+            <IconSelector v-model="groupForm.icon"/>
+        </div>
 
         <Buttons type="grupo" @store="storeGroup()"/>
     </ModalBase>

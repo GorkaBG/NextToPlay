@@ -1,5 +1,5 @@
 <script setup>
-import { inject, ref } from 'vue';
+import { inject, ref, provide } from 'vue';
 import Dialog from '@/Shared/Dialog.vue';
 import NewEditGroup from '@/Shared/Modals/NewEditGroup.vue';
 import NewGame from '@/Shared/Modals/NewGame.vue';
@@ -22,6 +22,13 @@ for (const grupo of Object.values(props.userGames)) {
     })
 }
 
+const dragged = ref(null);
+const placeholder = ref(null)
+
+provide('kanban', {
+    dragged: dragged,
+    placeholder: placeholder
+});
 </script>
 
 <template>
@@ -44,9 +51,9 @@ for (const grupo of Object.values(props.userGames)) {
             </TransitionEffect>
         </div>
     </div>
-    <TransitionEffect>
+    <!--TransitionEffect-->
         <NewEditGroup v-if="modals.NewEditGroup.value"/>
-    </TransitionEffect>
+    <!--/TransitionEffect-->
     <TransitionEffect>
         <NewGame v-if="modals.NewGame.value" :gamelist="igdb_ids"/>
     </TransitionEffect>

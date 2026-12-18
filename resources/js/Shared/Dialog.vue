@@ -46,9 +46,7 @@ let deleteGroup = (id) => {
 
                 <div class="flex justify-between modal-action">
                     <button class="btn" @click.prevent="hideModals">Cancelar</button>
-                   
                     <button @click.prevent="deleteGroup(data.group.id)" class="btn border-0 bg-error text-error-content" data-test="Eliminar">Sí, elimínalo</button>
-                    
                 </div>
             </div>
         </dialog>

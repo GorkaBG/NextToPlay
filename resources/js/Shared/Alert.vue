@@ -23,7 +23,6 @@ onMounted(() => {
         leave-active-class="transition ease-in duration-800"
         leave-from-class="opacity-100 translate-x-0"
         leave-to-class="opacity-0 translate-x-full"
-        @after-enter="ocultar"
     >
         <div
             v-if="alertActive"

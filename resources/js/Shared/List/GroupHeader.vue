@@ -35,7 +35,7 @@ let deleteGroup = (id) => {
 <template>
     <div :id="`group-header-${group_id}`" class="flex text-center p-3 text-primary-content font-bold rounded-t-xl -mt-2 -mx-2 mb-4" :style="`background-color: ${color}`">
         <div class="flex w-[85%] items-center gap-3">
-            <iconify-icon v-if="icon != ''" :icon="icon"  width="32" height="32"  :class="`text-[${color}] `+ ((theme ==='dark')?'brightness-150':'brightness-200')"/>
+            <iconify-icon v-if="icon != ''" :icon="icon"  width="28" height="28"  :class="`text-[${color}] `+ ((theme ==='dark')?'brightness-200':'brightness-100')"/>
             <!--
             @if( ! empty($icon) ) 
             <x-icon name="{{ $icon }}" class="size-8 text-[{{ $color }}] {{ ((auth()->user()->theme ==='dark')?'brightness-150':'brightness-200') }}" />
@@ -43,7 +43,7 @@ let deleteGroup = (id) => {
             -->
             <h2 :class="{
                 'text-lg':true,
-                'invert-[.94]': theme ==='sun'
+                'text-gray-200': theme ==='sun'
                 }"
             >
                 <slot/>
@@ -56,12 +56,16 @@ let deleteGroup = (id) => {
             class="flex cursor-pointer items-center"
             :data-test="`crear-juego-header-${group_id}`"
             >
-                <iconify-icon icon="mdi:plus-circle-outline"  width="21" height="21" class="opacity-60" />
+                <iconify-icon icon="mdi:plus-circle-outline"  width="22" height="22" :class="{
+                    'opacity-80': true,
+                    'text-secondary-content': theme === 'dark',
+                    'text-gray-100': theme === 'sun'
+                }" />
             </a>
             <div tabindex="0" role="button" class="avatar cursor-pointer">                
-                <iconify-icon icon="mdi:dots-vertical" width="20" height="20"  :class="{
-                    'text-secondary-content': true,
-                    'invert-[.94]': theme === 'sun'
+                <iconify-icon icon="mdi:dots-vertical" width="20" height="20" :class="{
+                    'text-secondary-content': theme === 'dark',
+                    'text-gray-100': theme === 'sun'
                 }" data-test="`menu-grupo-${group_id}`"/>             
             </div>
             <ul

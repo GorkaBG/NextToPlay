@@ -1,5 +1,5 @@
 <script setup>
-import { inject } from 'vue';
+import { inject,ref } from 'vue';
 import GroupHeader from './GroupHeader.vue';
 import GameCard from './GameCard.vue';
 
@@ -9,6 +9,7 @@ defineProps({
 });
 
 let { modals, data, openModal, hideModals } = inject('modals');
+
 </script>
 
 <template>

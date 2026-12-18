@@ -24,7 +24,7 @@ createInertiaApp({
     layout: () => MainLayout,
     title: title => title + " - NextToPlay: Decide rápidamente tu siguiente juego"
 });
-/*
+
 window.reorder_games = function(id, group_id, position){
     fetch('/games/reorder',{
         method: 'POST',
@@ -38,4 +38,3 @@ window.reorder_games = function(id, group_id, position){
         })
     });
 }
-*/
