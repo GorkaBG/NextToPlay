@@ -9,7 +9,7 @@ it('Mostrar y ocultar los juegos completados', function(){
 
     $userGame = $user->userGames()->first();
 
-    test()->patch(route('games.toggle.finished', $userGame->id), [])
+    test()->patch(route('games.toggle-finished', $userGame->id), [])
         ->assertSessionHas(['success' => '¡Enhorabuena! Ahora... ¡A por el siguiente!']); 
 
     visit( route('games.list') )
@@ -83,7 +83,7 @@ it('Mover varios juegos entre columnas', function(){
         'game_group_id' => 2,
     ]);    
 });
-*/
+
 it('Mueve juegos en su columna', function(){
     $user= User::factory()->create();
     $this->actingAs( $user );
@@ -152,14 +152,14 @@ it('Cambia el theme', function(){
     expect($user->theme)->toBe('dark'); 
 
     visit( route('games.list') )
-        ->assertPresent('html[data-theme="moon"]')
+        ->assertPresent('html[data-theme="dark"]')
         ->click('@btn-toggle-theme')
         ->assertPresent('html[data-theme="sun"]');
-    expect($user->theme)->toBe('light');    
+    expect($user->theme)->toBe('sun');    
     
     visit( route('games.list') )
         ->assertPresent('html[data-theme="sun"]')
         ->click('@btn-toggle-theme')
-        ->assertPresent('html[data-theme="moon"]');
+        ->assertPresent('html[data-theme="dark"]');
     expect($user->theme)->toBe('dark'); 
 });

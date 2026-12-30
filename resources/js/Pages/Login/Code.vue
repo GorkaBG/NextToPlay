@@ -27,7 +27,7 @@ let enviar = () => {
     
 <template>
     <LoginForm>
-        <form id="loginForm" @submit.prevent="enviar"  class="mb-4 mt-4 text-primary-content">
+        <!--form id="loginForm" @submit.prevent="enviar"  class="mb-4 mt-4 text-primary-content"-->
             <div class="flex flex-col items-center justify-center mb-4 mt-4 space-y-4   font-semibold">
                 <p>Introduce el código que se ha enviado al email que has indicado</p>
                 <label class="otp otp-xl otp-success">
@@ -39,15 +39,15 @@ let enviar = () => {
                 </label>
             </div>
             
-            <p v-show="form.errors.code" class="text-red-500 text-sm italic mb-4">{{ form.errors.code }}</p>
+            <p v-show="form.errors.email || form.errors.code" class="text-red-500 text-sm italic mb-4">{{ form.errors.email ?? form.errors.code }}</p>
             
             <div class="flex items-center justify-center">
-                <Button type="submit">Aceptar</Button>
+                <Button data-test="btn-aceptar" @click="enviar">Aceptar</Button>
             </div>
 
             <div class="mt-5">
                 <Link :href="route('login')" class="text-xs">← Volver</Link>
             </div>
-        </form> 
+        <!--/form--> 
     </LoginForm>
 </template>

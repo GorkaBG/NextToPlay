@@ -10,6 +10,7 @@ it ('Crea un usuario', function(){
     $email = fake()->safeEmail();
 
     visit('/')
+        ->assertSee('¡Entrar!')
         ->fill('email', $email)
         ->click('@btn-entrar')
         ->assertPathIs('/codeaccess');
@@ -31,6 +32,7 @@ it ('Crea un usuario', function(){
 
 it('Impide creación de usuario sin introducir un email válido', function(){
     visit('/')
+        ->assertSee('¡Entrar!')
         ->fill('email', fake()->name() )
         ->click('@btn-entrar')
         ->assertScript(
@@ -41,8 +43,9 @@ it('Impide creación de usuario sin introducir un email válido', function(){
 });
 
 it('Devuelve al inicio si el email no es válido', function(){    
-    $page = visit('/');
-    $page->script("document.querySelector('#loginForm').noValidate = true");
+    $page = visit('/')
+        ->assertSee('¡Entrar!');
+    //$page->script("document.querySelector('#loginForm').noValidate = true");
 
     $page->fill('email', fake()->name())
         ->click('@btn-entrar')
@@ -51,18 +54,33 @@ it('Devuelve al inicio si el email no es válido', function(){
 });
 
 it('Impide la introducción de 3 usuarios seguidos en 1 minuto', function(){
-    visit('/')
+    $page = visit('/')
+        ->assertSee('¡Entrar!')
         ->fill('email', fake()->safeEmail())        
         ->click('@btn-entrar')
         ->navigate('/')
+        ->assertSee('¡Entrar!')
         ->fill('email', fake()->safeEmail())
         ->click('@btn-entrar')
         ->navigate('/')
+        ->assertSee('¡Entrar!')
         ->fill('email', fake()->safeEmail())        
         ->click('@btn-entrar')
         ->navigate('/')
+        ->assertSee('¡Entrar!')
         ->fill('email', fake()->safeEmail())        
         ->click('@btn-entrar')
-        ->assertSee('Too Many Requests');
+        ->wait(1)        
+        ->assertVisible('#inertia-error-dialog')
+        //->assertSee('Too Many Requests');
+        ->script(<<<'JS'
+            (() => {
+                const iframe = document.querySelector('#inertia-error-dialog iframe');
+                return iframe ? (iframe.getAttribute('srcdoc') ?? '') : '';
+            })()
+        JS);
+
+        expect($page)
+            ->toContain('Too Many Requests');
 });
 

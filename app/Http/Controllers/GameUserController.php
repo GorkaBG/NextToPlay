@@ -89,11 +89,12 @@ class GameUserController extends Controller
     public function update(Request $request, GameUser $gameUser): RedirectResponse
     {
         $request->validate([
-            'name' => ['string','max:255','nullable'],
+            'name' => ['string','max:255','min:5','nullable'],
             'finished' => ['boolean'],
             'platforms' => ['array'],
         ], [            
             'name.max' => 'El nombre personalizado del juego no debe tener más de 255 caracteres',
+            'name.min' => 'El nombre personalizado del juego debe tener al menos 5 caracteres',
             'finished' => 'Selecciona el estado del juego',
             'platforms.array' => 'Selecciona las plataformas donde posees el juego',
         ]);

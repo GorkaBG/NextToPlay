@@ -5,18 +5,20 @@ use App\Models\GameGroup;
 
 it('Añadir un juego', function(){
     $user = User::factory()->create();
-    $this->actingAs( $user );
-    $group = GameGroup::factory()->for($user)->create();
+    $this->actingAs($user);
+
+    $group = GameGroup::factory()->for($user)->create(['icon' => 'mdi-controller']);
 
     $page = visit( route('games.list') )
+    ->assertSourceHas('<iconify-icon icon="mdi:plus-circle-outline"')
         ->click('@crear-juego-'.$group->id)
         ->fill('@juego-busqueda', 'Tomb R');
 
     $gameName = $page->text('[data-test="juego-1"] .gameName') ;
     
     $page->click('@juego-1')
-        ->click('[data-test="plataforma-2"] input')
-        ->click('[data-test="plataforma-6"] label')
+        ->click('[data-test="plataforma-PlayStation-4"] input')
+        ->click('[data-test="plataforma-Epic"] label')
         ->click('@btn-guardar-nuevo-juego')
         ->assertSee('Juego añadido al listado')
         ->assertSee($gameName);
@@ -33,7 +35,6 @@ it('Añadir un juego', function(){
 
 });
 
-
 it('Añadir varios juegos en distintos grupo', function(){
     $user = User::factory()->create();
     $this->actingAs( $user );
@@ -43,14 +44,15 @@ it('Añadir varios juegos en distintos grupo', function(){
 
     //añade al grupo 1
     $page = visit( route('games.list') )
+        ->assertSourceHas('<iconify-icon icon="mdi:plus-circle-outline"')
         ->click('@crear-juego-'.$group1->id)
         ->fill('@juego-busqueda', 'Tomb R');
 
     $gameName1 = $page->text('[data-test="juego-1"] .gameName') ;
     
     $page->click('@juego-1')
-        ->click('[data-test="plataforma-2"] input')
-        ->click('[data-test="plataforma-6"] label')
+        ->click('[data-test="plataforma-PlayStation-4"] input')
+        ->click('[data-test="plataforma-Epic"] label')
         ->click('@btn-guardar-nuevo-juego')
         ->assertSee($gameName1);
 
@@ -61,7 +63,7 @@ it('Añadir varios juegos en distintos grupo', function(){
     $gameName2 = $page->text('[data-test="juego-2"] .gameName') ;
     
     $page->click('@juego-2')
-        ->click('[data-test="plataforma-4"] input')
+        ->click('[data-test="plataforma-Steam"] input')
         ->click('@btn-guardar-nuevo-juego')
         ->assertSee($gameName2);
 
@@ -72,7 +74,7 @@ it('Añadir varios juegos en distintos grupo', function(){
     $gameName3 = $page->text('[data-test="juego-1"] .gameName') ;
     
     $page->click('@juego-1')
-        ->click('[data-test="plataforma-1"] input')
+        ->click('[data-test="plataforma-Nintendo-Switch"] input')
         ->click('@btn-guardar-nuevo-juego')
         ->assertSee($gameName3);
 
@@ -100,6 +102,7 @@ it('Intentar añadir un juego que ya está',function(){
     
     //comprueba que no permita añadirlo en el frontend. Como el juego bloodborne ya está añadido, su cuadro para seleccionarlo estará oculto, sin embargo el del Hitman no.
     visit( route('games.list'))
+        ->assertSourceHas('<iconify-icon icon="mdi:plus-circle-outline"')
         ->click('@crear-juego-'.$groups[1])
         ->fill('@juego-busqueda', 'Blood')
         ->assertSourceHas('data-tip="Hitman: Blood Money"')
@@ -183,15 +186,15 @@ it('Editar un juego', function(){
 
     $groups = rellenarTablero($user);
     $userGames = array_column($user->userGames->toArray(), 'id');
-    
-    $gameName=visit( route('games.list') )
-        ->text('[data-game-user-id="'.$userGames[1].'"] .title');
 
-    visit( route('games.list') )
-        ->click('@menu-juego-'.$userGames[1])
+    $page = visit( route('games.list') );
+    $gameName = $page
+        ->text('[data-game-user-id="'.$userGames[1].'"] .title');//Cyberpunk 2077
+
+    $page->click('@menu-juego-'.$userGames[1])
         ->click('@editar-juego-'.$userGames[1])
         ->fill('@editar-nombre-juego', 'Nombre Juego Editado')
-        ->click('[data-test="plataforma-1"] input')
+        ->click('[data-test="plataforma-Steam"] input')
         ->click('@btn-guardar-juego-editado')
         ->assertSee('Juego editado correctamente')
         ->assertSee('Nombre Juego Editado')
@@ -216,13 +219,13 @@ it('Editar un juego quitando las plataformas', function(){
     $groups = rellenarTablero($user);
     $userGames = array_column($user->userGames->toArray(), 'id');
     
-    $gameName=visit( route('games.list') )
+    $page = visit( route('games.list') );    
+    $gameName = $page
         ->text('[data-game-user-id="'.$userGames[1].'"] .title');
 
-    visit( route('games.list') )
-        ->click('@menu-juego-'.$userGames[1])
+    $page->click('@menu-juego-'.$userGames[1])
         ->click('@editar-juego-'.$userGames[1])
-        ->click('[data-test="plataforma-3"] input')
+        ->click('[data-test="plataforma-GOG"] input')
         ->click('@btn-guardar-juego-editado')
         ->assertSee('Juego editado correctamente');
 
@@ -238,11 +241,11 @@ it('Finalizar un juego desde la edición', function(){
     $groups = rellenarTablero($user);
     $userGames = array_column($user->userGames->toArray(), 'id');
 
-    $gameName=visit( route('games.list') )
+    $page = visit( route('games.list') );    
+    $gameName = $page
         ->text('[data-game-user-id="'.$userGames[1].'"] .title');
 
-    visit( route('games.list') )
-        ->click('@menu-juego-'.$userGames[1])
+    $page->click('@menu-juego-'.$userGames[1])
         ->click('@editar-juego-'.$userGames[1])
         ->click('@editar-finalizado')
         ->click('@btn-guardar-juego-editado')
@@ -264,11 +267,11 @@ it('Finalizar un juego desde el tablero', function(){
     $groups = rellenarTablero($user);
     $userGames = array_column($user->userGames->toArray(), 'id');
 
-    $gameName=visit( route('games.list') )
+    $page = visit( route('games.list') );
+    $gameName = $page
         ->text('[data-game-user-id="'.$userGames[1].'"] .title');
 
-    visit( route('games.list') )
-        ->click('@menu-juego-'.$userGames[1])
+    $page->click('@menu-juego-'.$userGames[1])
         ->click('@finalizar-juego-'.$userGames[1])
         ->assertSee('¡Enhorabuena! Ahora... ¡A por el siguiente!')
         ->assertDontSee($gameName)
@@ -290,13 +293,13 @@ it('Intentar editar un juego con datos incorrectos', function(){
     test()->patch(route('games.update', ['gameUser' => $gameUserId]), [
         'name' => 'ASD',
         'finished' => true,
-        'platforms' => ['6|1'],
+        'platforms' => ['1','2'],
     ])->assertSessionHasErrors(['name' => 'El nombre personalizado del juego debe tener al menos 5 caracteres']);
 
     test()->patch(route('games.update', ['gameUser' => $gameUserId]), [
         'name' => '',
         'finished' => 'finalizado',
-        'platforms' => ['6|1'],
+        'platforms' => ['6','1'],
     ])->assertSessionHasErrors(['finished' => 'Selecciona el estado del juego']); 
 
     test()->patch(route('games.update', ['gameUser' => $gameUserId]), [
@@ -330,7 +333,7 @@ it('Intentar finalizar el juego de otro usuario', function(){
     $user2= User::factory()->create();
     $this->actingAs( $user2 );
 
-    test()->patch(route('games.toggle.finished', $user1->userGames()->first()->id), [])
+    test()->patch(route('games.toggle-finished', $user1->userGames()->first()->id), [])
         ->assertSessionHas(['error' => 'No tienes permiso para hacer esto']);  
 });
 
@@ -340,11 +343,11 @@ it('Eliminar un juego de la lista', function(){
     $groups = rellenarTablero($user);
     $userGames = array_column($user->userGames->toArray(), 'id');
 
-    $gameName=visit( route('games.list') )
+    $page = visit( route('games.list') );
+    $gameName = $page
         ->text('[data-game-user-id="'.$userGames[1].'"] .title');
 
-    visit( route('games.list') )
-        ->click('@menu-juego-'.$userGames[1])
+    $page->click('@menu-juego-'.$userGames[1])
         ->click('@quitar-juego-'.$userGames[1])
         ->assertSee('Juego eliminado correctamente ')
         ->click('@btn-toggle-finished')
@@ -371,4 +374,3 @@ it('Intentar eliminar un juego de la lista de otro usuario', function(){
         'id' =>  $gameId
     ]);            
 });
-

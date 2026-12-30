@@ -6,10 +6,11 @@ use App\Models\GameGroup;
 it('Crea el primer grupo sin icono', function(){
     $this->actingAs( User::factory()->create() );
 
-    $group = implode(' ', array_slice(explode(' ', fake()->bs()), 0, 2));
+    //$group = implode(' ', array_slice(explode(' ', fake()->bs()), 0, 2));
+    $group = mb_substr(fake()->bs(), 0, 25);
     visit( route('games.list') )
         ->click('@crear-grupo-cuerpo')
-        ->fill('@nombre-grupo', substr($group, 0, 25) )
+        ->fill('@nombre-grupo', $group )
         ->fill('@color-grupo', fake()->hexColor())
         ->click('@btn-guardar-grupo')
         ->assertSee('El grupo se ha creado correctamente')
@@ -44,7 +45,7 @@ it('Crea varios grupos con y sin icono y en orden correcto', function(){
         ->fill('@icono-grupo-search', 'control')
         ->click('#icon-list li:nth-child(6) button')
         ->click('@btn-guardar-grupo')
-        ->assertSee('El grupo se ha creado correctamente')        
+        ->assertSee('El grupo se ha creado correctamente')
         ->assertScript(
             'Array.from(document.querySelectorAll("[id^=group-header-] h2"))
                 .map(el => el.textContent.trim())',
@@ -74,6 +75,7 @@ it('Intenta crear un grupo repetido', function(){
     $group = GameGroup::factory()->for($user)->create(['icon' => 'mdi-controller']);
 
     visit( route('games.list') )
+    ->screenshot()
         ->click('@crear-grupo')
         ->fill('@nombre-grupo', $group->groupname )
         ->fill('@color-grupo', fake()->hexColor())
@@ -100,25 +102,25 @@ it('Intenta crear un grupo valores incorrectos', function(){
     $this->post(route('groups.store'), [
         'name' => '',
         'color' => fake()->hexColor(),
-        'icon' => 'heroicon-o-academic-cap',
+        'icon' => 'heroicons:academic-cap',
     ])->assertSessionHasErrors(['name' => 'Debes darle un nombre no repetido al grupo']);
     //nombre de más de 30 caracteres
     $this->post(route('groups.store'), [
         'name' => fake()->paragraph().' '.fake()->paragraph(),
         'color' => fake()->hexColor(),
-        'icon' => 'heroicon-o-academic-cap',
+        'icon' => 'heroicons:academic-cap',
     ])->assertSessionHasErrors(['name' => 'El nombre del grupo no puede superar los 30 caracteres']);
     //sin código de color
     $this->post(route('groups.store'), [
         'name' => substr(implode(' ', array_slice(explode(' ', fake()->bs()), 0, 2)), 0, 29),
         'color' => '',
-        'icon' => 'heroicon-o-academic-cap',
+        'icon' => 'heroicons:academic-cap',
     ])->assertSessionHasErrors(['color' => 'Debes seleccionar un color']);
     //código de color no válido
     $this->post(route('groups.store'), [
         'name' => substr(implode(' ', array_slice(explode(' ', fake()->bs()), 0, 2)), 0, 29),
         'color' => 'aeiou',
-        'icon' => 'heroicon-o-academic-cap',
+        'icon' => 'heroicons:academic-cap',
     ])->assertSessionHasErrors(['color' => 'El color seleccionado no es válido']);
     //icono no válido
     $this->post(route('groups.store'), [
@@ -135,7 +137,6 @@ it('Edita un grupo', function(){
     $group = GameGroup::factory()->for($user)->create(['icon' => 'mdi-controller']);
 
     $groupName = substr(implode(' ', array_slice(explode(' ', fake()->bs()), 0, 2)), 0, 29);
-
     visit( route('games.list') )
         ->click('@menu-grupo-'.$group->id)
         ->click('@editar-grupo-'.$group->id)
@@ -146,8 +147,8 @@ it('Edita un grupo', function(){
         ->click('@btn-guardar-grupo')
         ->assertSee('El grupo se ha modificado correctamente')
         ->assertSee($groupName)
-        ->assertAttribute('group-header-'.$group->id, 'style', 'background-color: #444444;')
-        ->assertPresent('#group-header-'.$group->id.' svg#mdi-bomb');
+        ->assertAttribute('group-header-'.$group->id, 'style', 'background-color: rgb(68, 68, 68);')
+        ->assertPresent('#group-header-'.$group->id.' iconify-icon[icon="mdi-bomb-off"]');
 });
 
 it('Edita un grupo conservando su nombre', function(){
@@ -163,7 +164,7 @@ it('Edita un grupo conservando su nombre', function(){
         ->click('@btn-guardar-grupo')
         ->assertSee('El grupo se ha modificado correctamente')
         ->assertSee($group->groupname)
-        ->assertAttribute('group-header-'.$group->id, 'style', 'background-color: #444444;');
+        ->assertAttribute('group-header-'.$group->id, 'style', 'background-color: rgb(68, 68, 68);');
 });
 
 it('Intenta editar un grupo con nombre repetido', function(){
@@ -182,7 +183,7 @@ it('Intenta editar un grupo con nombre repetido', function(){
 
 });
 
-it('Intenta edita un grupo con valores incorrectos', function(){
+it('Intenta editar un grupo con valores incorrectos', function(){
     $user = User::factory()->create();
 
     $this->actingAs($user);
@@ -191,25 +192,25 @@ it('Intenta edita un grupo con valores incorrectos', function(){
     $this->patch(route('groups.update', ['gameGroup' => $group->id]), [
         'name' => '',
         'color' => fake()->hexColor(),
-        'icon' => 'heroicon-o-academic-cap',
+        'icon' => 'heroicon:academic-cap',
     ])->assertSessionHasErrors(['name' => 'Debes darle un nombre no repetido al grupo']);
     //nombre de más de 30 caracteres
     $this->patch(route('groups.update', $group->id), [
         'name' => fake()->paragraph().' '.fake()->paragraph(),
         'color' => fake()->hexColor(),
-        'icon' => 'heroicon-o-academic-cap',
+        'icon' => 'heroicon:academic-cap',
     ])->assertSessionHasErrors(['name' => 'El nombre del grupo no puede superar los 30 caracteres']);
     //sin código de color
     $this->patch(route('groups.update', $group->id), [
         'name' => substr(implode(' ', array_slice(explode(' ', fake()->bs()), 0, 2)), 0, 29),
         'color' => '',
-        'icon' => 'heroicon-o-academic-cap',
+        'icon' => 'heroicon:academic-cap',
     ])->assertSessionHasErrors(['color' => 'Debes seleccionar un color']);
     //código de color no válido
     $this->patch(route('groups.update', $group->id), [
         'name' => substr(implode(' ', array_slice(explode(' ', fake()->bs()), 0, 2)), 0, 29),
         'color' => 'aeiou',
-        'icon' => 'heroicon-o-academic-cap',
+        'icon' => 'heroicon:academic-cap',
     ])->assertSessionHasErrors(['color' => 'El color seleccionado no es válido']);
     //icono no válido
     $this->patch(route('groups.update', $group->id), [

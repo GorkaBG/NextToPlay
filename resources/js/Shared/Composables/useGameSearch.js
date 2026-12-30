@@ -18,6 +18,7 @@ export function useGameSearch() {
     async function showGames(){
         if (gameSearch.value.length < 4) {
             results.value = [];
+            gamesOpen.value = false;
             return;
         }
         const response = await fetch('/api/games/search?q='+encodeURIComponent(gameSearch.value));
@@ -34,6 +35,7 @@ export function useGameSearch() {
             allGamesPlatforms.push( Array( data[k]['id'], data[k]['platforms'] ) )
         }
         results.value = data;
+        gamesOpen.value = true;
     }
 
     function selectGame(game, name) {

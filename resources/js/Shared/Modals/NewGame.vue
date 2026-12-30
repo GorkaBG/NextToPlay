@@ -37,7 +37,7 @@ let storeGame = () => {
     <ModalBase :show="modals.NewGame.value" title="Añade un nuevo juego al grupo">
         <div class="flex flex-col w-full space-y-2 text-secondary-content">
 
-            <GameSelector v-model:game="gameForm.game" v-model:platforms="gameForm.platforms" :gamelist="gamelist"/>
+            <GameSelector v-model:game="gameForm.game" v-model:platforms="gameForm.platforms" :autofocus="true" :gamelist="gamelist"/>
             <p v-show="gameForm.errors.game" class="text-red-500 text-sm italic mb-4">{{ gameForm.errors.game }}</p>
 
             <Buttons type="nuevo-juego" @store="storeGame()"/>

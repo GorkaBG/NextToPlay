@@ -16,20 +16,21 @@ let searchFocus = () => {
 </script>
 
 <template>
-
+    <label for="icon" class="block text-lg font-semibold">
+        Selecciona el juego
+    </label>
     <div        
         
-        class="flex dropdown max-w-xs" 
-    >        
+        class="flex dropdown max-w-xs -mt-4" 
+    >      
+      
         <input type="hidden" name="icon" v-model="icon" data-test="icono-grupo">   
 
         <Field 
             v-model="iconSearch"
             @click="searchFocus"
             name="searchIcon"
-            label="Selecciona un icono"
-            placeholder="Escribe para buscar..."            
-            autofocus
+            placeholder="Escribe para buscar..." 
             data-test="icono-grupo-search"
         />
 

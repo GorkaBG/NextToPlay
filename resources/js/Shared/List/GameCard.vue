@@ -46,7 +46,7 @@ let props = defineProps({
 
             <GamePlatforms :platforms="platforms" />
             
-            <CardMenu :id="id" :name="name" :cover="cover" :finished="Boolean(finished)" :developers="developers" :platforms="platforms" />
+            <CardMenu :id="id" :gameId="game_id" :name="name" :cover="cover" :finished="Boolean(finished)" :developers="developers" :platforms="platforms" />
         </div>
     </KanbanCard>
 </template>

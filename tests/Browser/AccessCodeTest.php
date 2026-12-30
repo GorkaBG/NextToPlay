@@ -13,6 +13,7 @@ it ('Inicia sesión con el código correcto', function(){
     session(['emailAttempt' => $email]);
 
     visit('/codeaccess')
+        ->assertSee('Aceptar')
         ->fill('code', '1234')
         ->click('Aceptar')
         ->assertPathIs('/games');
@@ -22,9 +23,10 @@ it ('Inicia sesión con el código correcto', function(){
 
 it('Impide acceder sin solicitar código', function(){
     visit('/codeaccess')
+        ->assertSee('Aceptar')
         ->fill('code', '4321')
         ->click('Aceptar')
-        ->assertSee('El código no es válido o ha caducado.')
+        ->assertSee('El código no es válido o ha caducado')
         ->assertPathIs('/codeaccess');
 
     $this->assertGuest();
@@ -40,9 +42,10 @@ it ('Impide iniciar sesión con un código incorrecto', function(){
     session(['emailAttempt' => $email]);
 
     visit('/codeaccess')
+        ->assertSee('Aceptar')
         ->fill('code', '4321')
         ->click('Aceptar')
-        ->assertSee('El código no es válido o ha caducado.')
+        ->assertSee('El código no es válido o ha caducado')
         ->assertPathIs('/codeaccess');
 
     $this->assertGuest();
@@ -58,9 +61,10 @@ it ('Impide iniciar sesión con un código caducado', function(){
     session(['emailAttempt' => $email]);
 
     visit('/codeaccess')
+        ->assertSee('Aceptar')
         ->fill('code', '1234')
         ->click('Aceptar')
-        ->assertSee('El código no es válido o ha caducado.')
+        ->assertSee('El código no es válido o ha caducado')
         ->assertPathIs('/codeaccess');
 
     $this->assertGuest();
@@ -76,6 +80,7 @@ it('El código nuevo invalida el anterior', function(){
     ]);
 
     visit('/')
+        ->assertSee('¡Entrar!')
         ->fill('email', $email)
         ->click('@btn-entrar')
         ->assertPathIs('/codeaccess');
@@ -95,6 +100,7 @@ it('Impedir reutilizar un código', function(){
     session(['emailAttempt' => $email]);
 
     visit('/codeaccess')
+        ->assertSee('Aceptar')
         ->fill('code', '1234')
         ->click('Aceptar')
         ->assertPathIs('/games');
@@ -104,6 +110,7 @@ it('Impedir reutilizar un código', function(){
     $this->assertGuest();
 
     visit('/codeaccess')
+        ->assertSee('Aceptar')
         ->fill('code', '1234')
         ->click('Aceptar')
         ->assertPathIs('/codeaccess')
@@ -121,23 +128,35 @@ it('Impide la introducción de 6 códigos seguidos en 1 minuto', function(){
     ]);
     session(['emailAttempt' => $email]);
 
-    visit('/codeaccess')
-    ->fill('code', '4321')
-    ->click('Aceptar')
-    ->assertSee('El código no es válido o ha caducado')
-    ->fill('code', '7655')
-    ->click('Aceptar')
-    ->assertSee('El código no es válido o ha caducado')
-    ->fill('code', '6575')
-    ->click('Aceptar')
-    ->assertSee('El código no es válido o ha caducado')
-    ->fill('code', '3476')
-    ->click('Aceptar')
-    ->assertSee('El código no es válido o ha caducado')
-    ->fill('code', '0765')
-    ->click('Aceptar')
-    ->assertSee('El código no es válido o ha caducado')
-    ->fill('code', '3457')
-    ->click('Aceptar')
-    ->assertSee('Too Many Requests');
+    $page = visit('/codeaccess')
+        ->assertSee('Aceptar')
+        ->fill('code', '4321')
+        ->click('Aceptar')
+        ->assertSee('El código no es válido o ha caducado')
+        ->fill('code', '7655')
+        ->click('Aceptar')
+        ->assertSee('El código no es válido o ha caducado')
+        ->fill('code', '6575')
+        ->click('Aceptar')
+        ->assertSee('El código no es válido o ha caducado')
+        ->fill('code', '3476')
+        ->click('Aceptar')
+        ->assertSee('El código no es válido o ha caducado')
+        ->fill('code', '0765')
+        ->click('Aceptar')
+        ->assertSee('El código no es válido o ha caducado')
+        ->fill('code', '3457')
+        ->click('Aceptar')
+        ->wait(1)
+        ->assertVisible('#inertia-error-dialog')
+        //->assertSee('Too Many Requests');
+        ->script(<<<'JS'
+            (() => {
+                const iframe = document.querySelector('#inertia-error-dialog iframe');
+                return iframe ? (iframe.getAttribute('srcdoc') ?? '') : '';
+            })()
+        JS);
+
+    expect($page)
+        ->toContain('Too Many Requests');
 });

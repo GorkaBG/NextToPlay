@@ -10,7 +10,11 @@ let selectedGame = defineModel('game');
 let platforms = defineModel('platforms');
 
 defineProps({
-    gamelist: Array
+    gamelist: Array,
+    autofocus: {
+        type: Boolean,
+        default: false
+    }
 });
 
 init();
@@ -22,26 +26,24 @@ let searchFocus = () => {
 
 <template>
 
-    <label for="game" class="block text-lg font-semibold mb-2">
-        Selecciona el juego
-    </label>
-
     <div class="flex flex-col dropdown max-w-full">
         <input type="hidden" required name="game" v-model="selectedGame" data_test="juego">    
 
         <Field 
             v-model="gameSearch"
             name="gameSelector"
+            label="Selecciona el juego"
             required
             placeholder="Escribe para buscar..."
             @click="searchFocus"
-            autofocus
+            :autofocus="autofocus"
             data-test="juego-busqueda"
         />
 
         <ul 
             v-show="gamesOpen && results.length > 0"
-            class="dropdown-content flex flex-col py-2 px-3 shadow bg-secondary tex-secondary-content rounded-box w-full max-h-100 space-y-2 overflow-y-auto z-50 mt-17 border border-secondary-content scrollbar-thumb-secondary-content"
+            class="dropdown-content flex flex-col py-2 px-3 shadow bg-secondary tex-secondary-content rounded-box w-full max-h-100 space-y-2 overflow-y-auto z-50  border border-secondary-content scrollbar-thumb-secondary-content"
+            style="margin-top: 100px;"
         >            
             <li 
                 v-for="(game, index) in results" 

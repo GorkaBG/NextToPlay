@@ -4,6 +4,7 @@ import { computed, inject, ref } from 'vue';
     
 const props = defineProps({
     id: Number,
+    gameId: Number,
     name:String,
     cover: String,
     finished: Boolean,
@@ -30,6 +31,7 @@ const deleteGame = (gameId) => {
 const params = ref({
     gameName: computed(() => props.name),
     itemId: props.id,
+    gameId: props.gameId,
     cover: props.cover,
     finished: computed(() => props.finished),
     developers: props.developers,
@@ -47,7 +49,7 @@ const params = ref({
             class="menu menu-xs dropdown-content bg-secondary rounded-box z-1 w-52 p-2 shadow space-y-2 text-secondary-content font-bold "
         >
             <li>                                           
-                <button @click.prevent="finishGame(id)" class="flex w-full gap-2 text-sm items-center p-1 rounded-lg cursor-pointer hover:text-primary-content" :data-test="`finalizar-juego-${id}`">                            
+                <button onclick="document.activeElement.blur()" @click="finishGame(id);" class="flex w-full gap-2 text-sm items-center p-1 rounded-lg cursor-pointer hover:text-primary-content" :data-test="`finalizar-juego-${id}`">                            
                     <iconify-icon v-if="finished" icon="mdi:checkbox-blank-circle-outline" width="16" height="16"/> <span v-if="finished">Quitar finalizado</span>
                     <iconify-icon  v-if="! finished"icon="mdi:checkbox-marked-circle-outline" width="16" height="16"/> <span v-if="! finished">Finalizado</span>
                 </button>                        
@@ -55,7 +57,7 @@ const params = ref({
             <li>
                 <button 
                     type="button" 
-                    @click.prevent="openModal('EditGame', 'editGame', params)"
+                    @click="openModal('EditGame', 'editGame', params)"
                     class="flex w-full gap-2 text-sm items-center p-1 rounded-lg cursor-pointer hover:text-primary-content"
                     :data-test="`editar-juego-${id}`"
                 >
@@ -63,7 +65,7 @@ const params = ref({
                 </button>
             </li>
             <li>
-                <button @click.prevent="deleteGame(id)" class="flex w-full gap-2 text-sm items-center p-1 rounded-lg cursor-pointer hover:text-primary-content" :data-test="`quitar-juego-${id}`">
+                <button @click="deleteGame(id)" class="flex w-full gap-2 text-sm items-center p-1 rounded-lg cursor-pointer hover:text-primary-content" :data-test="`quitar-juego-${id}`">
                     <iconify-icon icon="mdi:progress-close" width="16" height="16"/> Quitar
                 </button>                        
                 

@@ -23,7 +23,7 @@ const gamePlatforms = {
         this.availablePlatforms.value = await this.showGamePlatforms(id)
     }
 }
-gamePlatforms.init(data.value.game.itemId)
+gamePlatforms.init(data.value.game.gameId)
 
 const storeGame = () => {
     gameForm.patch( route('games.update', data.value.game.itemId), {
@@ -112,7 +112,7 @@ const storeGame = () => {
                 </div-->
             </div>
 
-            <div class="grid grid-cols-2 mt-4 gap-2">                
+            <div class="grid grid-cols-2 mt-4 gap-2"> 
                 <div v-for="pl in gamePlatforms.availablePlatforms.value" :key="pl.id" :data-test="'plataforma-' + pl.name.replaceAll(' ', '-')">
                     <input type="checkbox" v-model="gameForm.platforms" :id="pl.name" :value="pl.id" :checked="data.game.platforms.includes(pl.id)" class="mr-2"/>
                     <label :for="pl.name"><span v-text="pl.name"></span></label>

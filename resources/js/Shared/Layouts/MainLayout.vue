@@ -47,6 +47,7 @@ provide('modals', {
         if(type === 'editGame'){
             data.value.game.gameName = params.gameName;
             data.value.game.itemId = params.itemId;
+            data.value.game.gameId = params.gameId;
             data.value.game.cover = params.cover;
             data.value.game.finished = params.finished;
             data.value.game.developers = params.developers;
